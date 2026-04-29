@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model PaymentAudit {
+  id                    String   @id @default(uuid())
+  workflowId            String
+  runId                 String?
+  paymentId             String
+  finalStatus           String
+  supplierName          String
+  supplierTaxId         String
+  amount                Decimal
+  fiscalDocument        String
+  firstApprover         String?
+  firstApprovalComment  String?
+  secondApprover        String?
+  secondApprovalComment String?
+  transactionId         String?
+  failureReason         String?
+  payload               Json
+  importedAt            DateTime
+  finishedAt            DateTime
+  createdAt             DateTime @default(now())
+
+  @@index([workflowId])
+  @@index([paymentId])
+  @@index([finalStatus])
+  @@unique([workflowId, finalStatus])
+}

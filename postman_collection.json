@@ -1,0 +1,338 @@
+{
+  "info": {
+    "_postman_id": "7b6f4b75-3477-4f7c-81d9-8e35dcd7a3c7",
+    "name": "Temporal.io POC - Pagamento Importado",
+    "description": "Collection para executar a POC de processamento de pagamento importado com Temporal.io.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "workflowId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check - Hello Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Luiz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/hello",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "hello"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Iniciar Fluxo com Sucesso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set('workflowId', response.workflowId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierName\": \"Fornecedor POC\",\n  \"supplierTaxId\": \"12345678000190\",\n  \"amount\": 2500,\n  \"dueDate\": \"2026-05-10\",\n  \"fiscalDocument\": \"NF-1000\",\n  \"costCenter\": \"ENG\",\n  \"bankAccount\": {\n    \"bank\": \"001\",\n    \"agency\": \"1234\",\n    \"account\": \"98765-0\",\n    \"pixKey\": \"financeiro@fornecedor.com\"\n  },\n  \"fiscalScenario\": \"valid\",\n  \"paymentScenario\": \"success\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Primeira Aprovação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": true,\n  \"approver\": \"gestor.area\",\n  \"comment\": \"Despesa validada pelo centro de custo.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments/{{workflowId}}/first-approval",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments",
+            "{{workflowId}}",
+            "first-approval"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Segunda Aprovação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": true,\n  \"approver\": \"financeiro\",\n  \"comment\": \"Pagamento liberado.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments/{{workflowId}}/second-approval",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments",
+            "{{workflowId}}",
+            "second-approval"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Iniciar com Rejeição Fiscal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set('workflowId', response.workflowId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierName\": \"Fornecedor Fiscal Inválido\",\n  \"supplierTaxId\": \"12345678000190\",\n  \"amount\": 2500,\n  \"dueDate\": \"2026-05-10\",\n  \"fiscalDocument\": \"NF-INVALIDA\",\n  \"costCenter\": \"ENG\",\n  \"bankAccount\": {\n    \"bank\": \"001\",\n    \"agency\": \"1234\",\n    \"account\": \"98765-0\"\n  },\n  \"fiscalScenario\": \"rejected\",\n  \"paymentScenario\": \"success\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Iniciar com Falha Temporária no Pagamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set('workflowId', response.workflowId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierName\": \"Fornecedor Retry\",\n  \"supplierTaxId\": \"12345678000190\",\n  \"amount\": 2500,\n  \"dueDate\": \"2026-05-10\",\n  \"fiscalDocument\": \"NF-RETRY\",\n  \"costCenter\": \"FIN\",\n  \"bankAccount\": {\n    \"bank\": \"001\",\n    \"agency\": \"1234\",\n    \"account\": \"98765-0\"\n  },\n  \"fiscalScenario\": \"valid\",\n  \"paymentScenario\": \"temporaryFailure\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Iniciar Aguardando Correção Fiscal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set('workflowId', response.workflowId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierName\": \"Fornecedor Correção\",\n  \"supplierTaxId\": \"12345678000190\",\n  \"amount\": 2500,\n  \"dueDate\": \"2026-05-10\",\n  \"fiscalDocument\": \"NF-PENDENTE\",\n  \"costCenter\": \"ENG\",\n  \"bankAccount\": {\n    \"bank\": \"001\",\n    \"agency\": \"1234\",\n    \"account\": \"98765-0\"\n  },\n  \"fiscalScenario\": \"correctionRequired\",\n  \"paymentScenario\": \"success\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Enviar Correção Fiscal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correctedBy\": \"analista.fiscal\",\n  \"comment\": \"Documento fiscal corrigido.\",\n  \"fiscalScenario\": \"valid\",\n  \"updates\": {\n    \"fiscalDocument\": \"NF-1000-CORRIGIDA\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments/{{workflowId}}/correction",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments",
+            "{{workflowId}}",
+            "correction"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Reprovar Primeira Aprovação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": false,\n  \"approver\": \"gestor.area\",\n  \"comment\": \"Despesa não reconhecida pelo centro de custo.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments/{{workflowId}}/first-approval",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments",
+            "{{workflowId}}",
+            "first-approval"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pagamento Importado - Reprovar Segunda Aprovação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": false,\n  \"approver\": \"financeiro\",\n  \"comment\": \"Pagamento bloqueado pelo financeiro.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/workflows/imported-payments/{{workflowId}}/second-approval",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "workflows",
+            "imported-payments",
+            "{{workflowId}}",
+            "second-approval"
+          ]
+        }
+      }
+    }
+  ]
+}
